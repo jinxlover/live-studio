@@ -1,0 +1,10 @@
+from PIL import Image, ImageDraw, ImageFilter
+S=1024; im=Image.new('RGBA',(S,S)); d=ImageDraw.Draw(im)
+d.rounded_rectangle((24,24,S-24,S-24),190,fill=(24,58,52,255)); d.rounded_rectangle((24,24,S-24,S-24),190,outline=(12,30,27,255),width=20)
+d.rounded_rectangle((330,720,694,930),70,fill=(150,72,24,255)); d.ellipse((180,150,844,814),fill=(232,131,58,255)); d.ellipse((150,420,250,580),fill=(60,62,64,255)); d.ellipse((774,420,874,580),fill=(60,62,64,255))
+hi=Image.new('RGBA',(S,S)); ImageDraw.Draw(hi).ellipse((270,175,640,400),fill=(255,214,160,120)); im.alpha_composite(hi.filter(ImageFilter.GaussianBlur(40)))
+d=ImageDraw.Draw(im); d.rounded_rectangle((250,350,774,650),140,fill=(70,40,20,255)); d.rounded_rectangle((272,372,752,628),120,fill=(13,20,20,255))
+g=Image.new('RGBA',(S,S)); q=ImageDraw.Draw(g)
+for x in (400,624): q.rounded_rectangle((x-34,430,x+34,570),34,fill=(255,214,140,255))
+im.alpha_composite(g.filter(ImageFilter.GaussianBlur(26))); im.alpha_composite(g)
+im=im.resize((256,256),Image.LANCZOS); im.save('program/studio.ico',sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)]); im.save('app/icon.png')

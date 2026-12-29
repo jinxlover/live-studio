@@ -1,0 +1,245 @@
+{
+ "id": "the-missing-cart",
+ "title": "The Missing Cart",
+ "by": "",
+ "source": {
+  "url": "",
+  "licence": "MIT, like the rest"
+ },
+ "levels": [
+  1,
+  2
+ ],
+ "pitch": "A bridge, three goblins and an innkeeper who would like to have her cart back.",
+ "tone": "light",
+ "start": "inn",
+ "chapters": [
+  {
+   "id": "one",
+   "title": "The missing cart",
+   "goal": "Bring back the cart",
+   "summary": "Goblins took a cart of salt at the ford."
+  }
+ ],
+ "scenes": {
+  "inn": {
+   "title": "The Salt Cellar",
+   "chapter": "one",
+   "place": "an inn by the road",
+   "mood": "tavern",
+   "arrive": "A low room, smoke, three candles. The innkeeper counts the empty places at the tables and stops at you.",
+   "truth": "Goblins took her cart at the ford an hour away. She has 20 gold for whoever brings it back.",
+   "people": [
+    "marta"
+   ],
+   "foes": [],
+   "finds": [
+    {
+     "what": "a scratched map of the ford under the counter",
+     "how": "Investigation 12"
+    }
+   ],
+   "checks": [
+    {
+     "for": "Persuasion",
+     "dc": 12,
+     "good": "She adds a healing potion.",
+     "bad": "She holds to twenty gold."
+    }
+   ],
+   "ways": [
+    {
+     "to": "ford",
+     "how": "an hour along the road"
+    }
+   ],
+   "map": "inn",
+   "lesson": "You say what you do, and the dice decide when it is uncertain."
+  },
+  "ford": {
+   "title": "The Ford",
+   "chapter": "one",
+   "place": "a stone bridge over a brown river",
+   "mood": "road",
+   "arrive": "The cart lies on its side in front of the bridge. One wheel still turns.",
+   "truth": "Three goblins hide among the trees on the far side.",
+   "people": [],
+   "foes": [
+    {
+     "is": "goblin",
+     "n": 3,
+     "at": [
+      [
+       7,
+       3
+      ],
+      [
+       13,
+       4
+      ],
+      [
+       16,
+       3
+      ]
+     ],
+     "when": "somebody touches the cart or steps on the bridge",
+     "wants": "the salt, and no trouble"
+    }
+   ],
+   "finds": [
+    {
+     "what": "small footprints",
+     "how": "Survival 10"
+    }
+   ],
+   "checks": [],
+   "ways": [
+    {
+     "to": "inn",
+     "how": "back along the road"
+    }
+   ],
+   "map": "ford",
+   "lesson": "In a fight everybody has a turn."
+  }
+ },
+ "people": {
+  "marta": {
+   "name": "Marta",
+   "look": "broad, flour on her sleeves",
+   "voice": "dry",
+   "wants": "her cart back",
+   "knows": "where the ford is",
+   "never": "begs",
+   "at": [
+    12,
+    5
+   ]
+  }
+ },
+ "maps": {
+  "inn": {
+   "w": 24,
+   "h": 16,
+   "rows": [
+    "########################",
+    "#......#...............#",
+    "#......#...............#",
+    "#......+...............#",
+    "#......#...............#",
+    "########...............#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "###########++###########"
+   ],
+   "props": [
+    {
+     "kind": "table",
+     "x": 4,
+     "y": 9,
+     "turn": 0
+    },
+    {
+     "kind": "table",
+     "x": 15,
+     "y": 9,
+     "turn": 0
+    },
+    {
+     "kind": "chest",
+     "x": 2,
+     "y": 2,
+     "turn": 90
+    },
+    {
+     "kind": "barrel",
+     "x": 21,
+     "y": 2,
+     "turn": 0
+    }
+   ],
+   "start": [
+    [
+     9,
+     12
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     13,
+     12
+    ],
+    [
+     15,
+     12
+    ]
+   ]
+  },
+  "ford": {
+   "w": 24,
+   "h": 16,
+   "rows": [
+    "TTTTTT..,,..T.....TTTTTT",
+    "TTT.T....,....T....T..TT",
+    "TT......,,.........^..TT",
+    "T..^.....,......,.....TT",
+    "......................TT",
+    "....T.....===...^......T",
+    "~~~~~~~~~~===~~~~~~~~~~~",
+    "~~~~~~~~~~===~~~~~~~~~~~",
+    ",~~~~~~,..===..,,~~~~~~,",
+    "..,,......===.......,,..",
+    "...^......===....T......",
+    "T.........===......^....",
+    "TT...T....===...T.....TT",
+    "TTT.......===........TTT",
+    "TTT..,....===....,..TTTT",
+    "TTTTTT....===....TTTTTTT"
+   ],
+   "props": [
+    {
+     "kind": "cart",
+     "x": 9,
+     "y": 9,
+     "turn": 30
+    },
+    {
+     "kind": "crate",
+     "x": 7,
+     "y": 10,
+     "turn": 10
+    }
+   ],
+   "start": [
+    [
+     9,
+     14
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     13,
+     14
+    ]
+   ]
+  }
+ },
+ "creatures": [
+  "goblin"
+ ]
+}

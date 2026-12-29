@@ -1,0 +1,11 @@
+// Test copies only: stands somebody in the loft, and keeps what went wrong
+(() => {
+  const M = window.MOCK ||= {}; M.go = (x = 1.7, z = 14.2, yaw = 1.0) => { Object.assign(app.me, { x, y: 3.6, z, yaw, pitch: -.1, vx: 0, vz: 0 }); return 'in the loft'; };
+  M.face = (p, n) => { const c = app.camera.position, m = app.me; m.yaw = Math.atan2(-(p.x - c.x), -(p.z - c.z)); m.pitch = Math.atan2(p.y - c.y, Math.hypot(p.x - c.x, p.z - c.z)); return n || 'looking'; };
+  M.sit = () => { const s = app.world.lf.an.game_seat[0].position; Object.assign(app.me, { x: s.x + .5, z: s.z - .9 }); app.world.table.play.sit(); return 'sits'; };
+  /** What is going on, in one line */
+  M.now = () => { const T = app.world.table.play, s = T.state(), S = s.S; return JSON.stringify({ phase: S.phase, scene: S.scene?.id, mood: S.scene?.mood, turn: S.turn && [S.turn.who, S.turn.round, S.turn.left], ask: s.shown && [s.shown.kind, s.shown.text, (s.shown.ideas || []).length, s.shown.roll?.dice], line: s.line.length, zone: s.zone, tale: document.querySelector('#tale').innerText.slice(0, 90), prompt: document.querySelector('#prompt').innerText, me: S.scene?.tokens?.filter(q => q.id === 'you').map(q => [q.x, q.y])[0], tokens: T.M.tokens.size }); };
+  M.quiet = () => { const s = app.world.table.play.state(); return !s.line.length && !s.now && !!s.shown; };
+  M.at = (what, x, y) => { const T = app.world.table.play, V3 = app.THREE.Vector3; return M.face(what === 'note' ? T.P.note.mid : what === 'sheet' ? T.P.sheet.mid : what === 'wall' ? T.P.wall.mesh.position : what === 'tray' ? T.K.world(T.D.trays[0].g.position) : what === 'dm' ? T.F.head('dm') : what === 'sq' ? T.K.world(T.K.sq(x, y, .004)) : what === 'who' ? T.K.world(T.M.tokens.get(x).g.position.clone().add(new V3(0, .03, 0))) : T.F.head(what), what); };
+  M.err = []; addEventListener('error', e => M.err.push(String(e.error?.stack || e.message).slice(0, 700))); addEventListener('unhandledrejection', e => M.err.push(String(e.reason?.stack || e.reason))); const ce = console.error, cw = console.warn; console.error = (...a) => { M.err.push(a.map(x => x?.stack || String(x)).join(' ').slice(0, 900)); ce(...a); }; console.warn = (...a) => { /X3595/.test(String(a)) || M.err.push('warn ' + a.map(x => x?.stack || String(x)).join(' ').slice(0, 500)); cw(...a); };
+})();

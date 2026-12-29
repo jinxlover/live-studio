@@ -1,0 +1,43 @@
+{
+ "free": true,
+ "path": [
+  {
+   "t": 0,
+   "x": 0.6,
+   "y": 3.6,
+   "z": 15.0,
+   "yaw": 90,
+   "pitch": -10,
+   "eye": 1.68
+  },
+  {
+   "t": 8,
+   "x": 0.6,
+   "y": 3.6,
+   "z": 15.0,
+   "yaw": 90,
+   "pitch": -10,
+   "eye": 1.68
+  }
+ ],
+ "do": [],
+ "settle": 1500,
+ "before": [
+  {
+   "js": "MOCK.go()"
+  },
+  {
+   "until": "!!app.world.table.play"
+  },
+  {
+   "js": "MOCK.sit()"
+  },
+  {
+   "wait": 9000
+  },
+  {
+   "js": "(window.AIM=(()=>{const m=app.me,g=w=>{const y=m.yaw,p=m.pitch;MOCK.at(...w);const r=[m.yaw,m.pitch];m.yaw=y;m.pitch=p;return r};return [g(['dm']),g(['sq',12,8])]})(),1)"
+  }
+ ],
+ "each": "t=>{const u=Math.min(1,Math.max(0,(t-2.2)/3)),k=u*u*(3-2*u),[a,b]=window.AIM;let d=b[0]-a[0];d=Math.atan2(Math.sin(d),Math.cos(d));app.me.yaw=a[0]+d*k;app.me.pitch=a[1]+(b[1]-a[1])*k}"
+}

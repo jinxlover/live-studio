@@ -1,0 +1,43 @@
+{
+ "settle": 500,
+ "before": [
+  {
+   "js": "(Object.assign(app.me,{x:0,y:0,z:12.4,yaw:3.14}),1)"
+  },
+  {
+   "until": "[...app.world.people.all.values()].filter(x=>x.pos.z>12).length>=4"
+  },
+  {
+   "wait": 5000
+  }
+ ],
+ "path": [
+  {
+   "t": 0,
+   "x": 6.0,
+   "y": 0,
+   "z": 19.0,
+   "yaw": 52,
+   "pitch": -3,
+   "eye": 1.66
+  },
+  {
+   "t": 3,
+   "x": 4.9,
+   "y": 0,
+   "z": 18.3,
+   "yaw": 56,
+   "pitch": -3,
+   "eye": 1.64
+  },
+  {
+   "t": 6,
+   "x": 3.9,
+   "y": 0,
+   "z": 17.4,
+   "yaw": 61,
+   "pitch": -4,
+   "eye": 1.62
+  }
+ ]
+}

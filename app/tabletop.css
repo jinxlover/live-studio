@@ -1,0 +1,7 @@
+#tale { position: fixed; left: 50%; bottom: 4.6%; transform: translateX(-50%); width: min(1040px, 84vw); text-align: center; pointer-events: none; z-index: 2; font: 500 clamp(19px, 2.5vh, 30px)/1.42 Bahnschrift, "Segoe UI", sans-serif; }
+#tale p { margin: 0; animation: tale .16s; } #tale span { background: #0d1012c4; color: #fff4e2; padding: .16em .55em .2em; border-radius: .28em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#tale b { font-weight: 600; margin-right: .55em; } #tale .mine span { color: #d8cbb6; } #tale .act span, #tale .gain span { color: #e6d9c2; font-style: italic; } #tale .scene span { font-size: 1.35em; letter-spacing: .01em; }
+body:has(#ask) #tale, body:has(#panel:not([hidden])) #tale { display: none; } body:has(#tale p) #prompt { bottom: 15%; }
+/* at the table the line with the keys lies on the rim, clear of the note and the sheet */
+body.gaming #prompt, body.gaming:has(#tale p) #prompt { bottom: 1.6%; } body.gaming #tale { bottom: 7.4%; }
+@keyframes tale { from { opacity: 0; } }

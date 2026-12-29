@@ -1,0 +1,6 @@
+// Windows' own voices, for the workers. Line in:  id|voice|pitch%|rate%|text    Line out:  id|wav in base64    First line out: the voices there are. Ends when the studio does.
+using System; using System.IO; using System.Linq; using System.Security; using System.Speech.AudioFormat; using System.Speech.Synthesis; using System.Text;
+class Tongue { static void Main() {
+    Console.InputEncoding = Console.OutputEncoding = new UTF8Encoding(false); var o = Console.Out; string line;
+    using (var s = new SpeechSynthesizer()) { o.WriteLine(string.Join(";", s.GetInstalledVoices().Where(v => v.Enabled && v.VoiceInfo.Culture.Name.StartsWith("en")).Select(v => v.VoiceInfo.Name).ToArray())); o.Flush();
+        while ((line = Console.In.ReadLine()) != null) { var p = line.Split(new[] { '|' }, 5); if (p.Length < 5) continue; try { s.SelectVoice(p[1]); using (var m = new MemoryStream()) { s.SetOutputToWaveStream(m); s.SpeakSsml("<speak version='1.0' xml:lang='en-US' xmlns='http://www.w3.org/2001/10/synthesis'><prosody pitch='" + int.Parse(p[2]).ToString("+0;-0") + "%' rate='" + int.Parse(p[3]).ToString("+0;-0") + "%'>" + SecurityElement.Escape(p[4]) + "</prosody></speak>"); s.SetOutputToNull(); o.WriteLine(p[0] + "|" + Convert.ToBase64String(m.ToArray())); } } catch (Exception e) { o.WriteLine(p[0] + "|!" + e.Message.Replace("\n", " ")); } o.Flush(); } } } }

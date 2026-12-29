@@ -1,0 +1,46 @@
+{
+ "path": [
+  {
+   "t": 0,
+   "x": 3.3,
+   "y": 3.6,
+   "z": 10.35,
+   "yaw": 24,
+   "pitch": -7,
+   "eye": 1.68
+  },
+  {
+   "t": 4.4,
+   "x": 2.5,
+   "y": 3.6,
+   "z": 9.8,
+   "yaw": 11,
+   "pitch": -5,
+   "eye": 1.68
+  },
+  {
+   "t": 5.2,
+   "x": 2.4,
+   "y": 3.6,
+   "z": 9.75,
+   "yaw": 10,
+   "pitch": -5,
+   "eye": 1.68
+  },
+  {
+   "t": 10,
+   "x": 2.4,
+   "y": 3.6,
+   "z": 9.75,
+   "yaw": 10,
+   "pitch": -5,
+   "eye": 1.68
+  }
+ ],
+ "do": [
+  {
+   "t": 4.8,
+   "js": "window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowDown',bubbles:true}))"
+  }
+ ]
+}

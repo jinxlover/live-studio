@@ -1,0 +1,21 @@
+studio.json
+studio.log
+usage.json
+rest/
+extras/
+tabletop/save/
+window/
+__pycache__/
+node_modules/
+voice/model/
+voice/natural/
+*.exe
+*.dll
+build/dev/
+build/out*/
+build/shots/
+build/tests/*.log
+program/window.txt
+# recorded movements (Mixamo): in the download, not here. See THIRD-PARTY.md
+app/assets/worker.glb
+app/assets/moves/

@@ -1,0 +1,50 @@
+{
+  "title": "Live Studio",
+  "port": 8791,
+  "show_hours": 24,
+  "talk_model": "haiku",
+  "home": [
+    {
+      "folder": "Projects",
+      "shelves": [
+        "Games",
+        "Tools"
+      ]
+    }
+  ],
+  "feeds": [],
+  "projects": [
+    {
+      "name": "My Game",
+      "colour": "#E8833A",
+      "session_has": [
+        "my game"
+      ],
+      "folder_has": [
+        "MyGame"
+      ]
+    }
+  ],
+  "break_room": {
+    "chat": true,
+    "break_after_minutes": 12,
+    "leave_after_minutes": 45,
+    "minutes_between": 9,
+    "turns_a_day": 200,
+    "alone_below_percent": 50
+  },
+  "usage": {
+    "show": true,
+    "minutes_between": 5
+  },
+  "names": {
+    "choose": true,
+    "model": "sonnet"
+  },
+  "table": {
+    "dm_model": "opus",
+    "player_model": "sonnet",
+    "campaign": "the-missing-cart",
+    "deadly": false
+  }
+}

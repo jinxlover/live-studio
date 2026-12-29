@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Live Studio</title>
+<link rel="stylesheet" href="/style.css?v=%BUILD%">
+<script>window.STUDIO = { key: "%KEY%", build: "%BUILD%" }</script>
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.js", "three/addons/": "/vendor/addons/" } }</script>
+</head><body>
+<canvas id="view"></canvas>
+<div id="cross"></div>
+<div id="status"></div>
+<div id="prompt"></div>
+<div id="toast"></div>
+<aside id="panel" hidden></aside>
+<div id="veil"><div class="card"><h1>Live Studio</h1><p id="veilsay">Opening the doors…</p><button id="go" hidden>Walk in</button>
+<dl id="keys" hidden><div><dt>W A S D</dt><dd>walk</dd></div><div><dt>Mouse</dt><dd>look</dd></div><div><dt>Shift</dt><dd>run</dd></div><div><dt>E</dt><dd>use or look closer</dd></div><div><dt>V</dt><dd>hold and speak to whoever you face</dd></div><div><dt>T</dt><dd>type to them instead</dd></div><div><dt>B</dt><dd>hands-free talking on or off</dd></div><div><dt>N</dt><dd>voices on or off</dd></div><div><dt>M</dt><dd>other sounds on or off</dd></div><div><dt>F11</dt><dd>fill the screen</dd></div><div><dt>Esc</dt><dd>let go of the mouse</dd></div></dl></div></div>
+<script type="module" src="/main.js?v=%BUILD%"></script>
+</body></html>

@@ -1,0 +1,50 @@
+{
+ "hud": true,
+ "settle": 0,
+ "before": [
+  {
+   "js": "(document.head.append(Object.assign(document.createElement('style'),{textContent:'#status,#cross,#hud,#toast,#ear,#prompt{display:none!important}'})),app.toast=()=>{},1)"
+  },
+  {
+   "until": "(n=>!!n&&app.world.people.all.get(n.id)?.pos.z>-6.5)(app.world?.asking?.now())"
+  }
+ ],
+ "path": [
+  {
+   "t": 0,
+   "x": 0.45,
+   "y": 0,
+   "z": 8.6,
+   "yaw": -3,
+   "pitch": 3,
+   "eye": 1.7
+  },
+  {
+   "t": 4,
+   "x": 0.3,
+   "y": 0,
+   "z": 8.3,
+   "yaw": -2,
+   "pitch": 1.5,
+   "eye": 1.7
+  },
+  {
+   "t": 7,
+   "x": 0.25,
+   "y": 0,
+   "z": 8.2,
+   "yaw": -1,
+   "pitch": 1,
+   "eye": 1.68
+  },
+  {
+   "t": 12,
+   "x": 0.25,
+   "y": 0,
+   "z": 8.2,
+   "yaw": -1,
+   "pitch": 1,
+   "eye": 1.68
+  }
+ ]
+}
