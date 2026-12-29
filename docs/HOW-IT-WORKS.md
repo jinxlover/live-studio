@@ -37,7 +37,7 @@ registered, by number, never by path. The engine stops 3 minutes after the last 
 | at the whiteboard | thinking about the plan for more than a few seconds |
 | turned to you, leaning back | finished its turn, and free for new orders |
 | walking up to you with a card | asked you something and can't go on without an answer |
-| standing with an arm up | the same, while somebody else is at your side with a question, or the box is open in Claude's own window |
+| standing with an arm up | the same, while somebody else is at your side with a question, or a box without its helper is open in Claude's own window |
 | in the break room | nothing to do for 12 minutes, but still open: [BREAKROOM.md](BREAKROOM.md) |
 | on the sofas by the entrance | its session was closed a short while ago |
 | a card under "Clocked out" in the break room | finished for good |
@@ -86,9 +86,19 @@ desk (`asking.js`, all three): with one of their choices, in your own words, or 
 picks nothing and goes to them as you said it (`which()`; `build/tests/which.mjs` tries it).
 
 - A worker carries `q`: `t`, `text`, `options` (`label`, `line`), `about`. `wait` marks one that has time, `window` one that can only be answered in
-  Claude's own window, and `permit` one that waits for your OK there. They still come over for those, but the hall never approves anything.
+  Claude's own window, `box` a question from an open box, and `permit` one that waits for your OK there. They still come over for those, but the hall never approves anything.
 - `POST /answer` takes `{id, t}` with `pick` (0 is A), `text`, or both, or `later: true` for "not now". `t` has to be that of the open question.
 - A question goes to the session with the answer, through the same messenger as an order.
+
+**A question box** that a session opens in Claude can be answered here too, once its helper is set up ([SETUP.md](SETUP.md#question-boxes)). Claude starts
+`box.py` when a box opens. That lays the questions in `boxes/`, waits, and hands your answer straight into the box. Its other half, the class `Boxes`, gives
+the hall one question at a time, marked `box`, so every card, the console and the desk computer treat it like any other.
+
+- A box with several questions stays with you until the last one. Where more than one choice is allowed, each pick is added until you take "That's all".
+- The box in Claude stays open all the while. Whoever is first counts: answer there, and the hall lets go within seconds. "Not now" leaves it open there.
+- The helper leaves by itself when the box is answered, when its session ends, or after six hours. A silent one is swept away after 20 seconds.
+- It carries answers to `AskUserQuestion` and nothing else. Permissions never pass through it.
+- Without the helper a box says that it can only be answered in Claude (`window`).
 
 ## Put away
 

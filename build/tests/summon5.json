@@ -1,0 +1,5 @@
+[{"until":"(app.state?.projects||[]).flatMap(p=>p.workers).length>8&&!!app.world.summon&&app.world.people.all.size>8","limit":30000,"name":"hall is up"},
+{"js":"(window.S=()=>app.world.summon,window.A=()=>app.world.people.all,PAD.tap('cross'),1)"},{"wait":900},
+{"js":"(PAD.tap('create'),1)"},{"wait":1500},{"js":"(app.me.yaw=.35,1)"},{"wait":600},{"js":"(window.AI=app.world.over.aimed(),PAD.tap('l3'),A().get(AI)?.w.name)","name":"aimed"},{"wait":400},{"js":"S().has(AI)","name":"L3 at the window"},
+{"js":"(PAD.tap('down'),window.T0=performance.now(),1)"},{"until":"S().has(AI)==='here'","limit":40000,"name":"here while at the console"},{"js":"((performance.now()-T0)/1000).toFixed(1)"},{"wait":700},{"shot":"shots/sum_8_pad_here.jpg"},
+{"js":"(PAD.tap('triangle'),1)"},{"wait":200},{"js":"(PAD.tap('circle'),1)"},{"wait":1500},{"js":"S().facing()?.w.name","name":"facing"},{"shot":"shots/sum_9_pad_meet.jpg"}]

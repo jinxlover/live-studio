@@ -1,0 +1,6 @@
+"""A helper that is ended without a word: its box must be gone at the next look, and one that still runs must stay."""
+import json, os, subprocess, sys, tempfile, time
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); d = os.environ["STUDIO_BOXES"] = tempfile.mkdtemp(prefix="studio-boxes-"); sys.path.insert(0, R); import box
+def start(sid): p = subprocess.Popen([sys.executable, os.path.join(R, "box.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE); p.stdin.write(json.dumps({"session_id": sid, "tool_name": "AskUserQuestion", "tool_input": {"questions": [{"question": "Red or blue?", "options": [{"label": "Red"}, {"label": "Blue"}]}]}, "transcript_path": ""}).encode()); p.stdin.close(); return p
+a, b = start("one"), start("two"); time.sleep(1.5); B = box.Boxes(lambda t, n: str(t)[:n], lambda o, k: [{"label": x["label"], "line": ""} for x in o or []]); B.scan(); print("both open:", bool(B.ask("one", None) and B.ask("two", None)))
+a.kill(); a.wait(); B.scan(); print("ended one gone:", not B.ask("one", None), "| other stays:", bool(B.ask("two", None)), "| files:", len(os.listdir(d))); q = B.ask("two", None); print("last answer sent:", B.answer("two", q, 1, "")); print("it says:", json.loads(b.stdout.read())["hookSpecificOutput"]["decision"]["updatedInput"]["answers"], "| files:", os.listdir(d))

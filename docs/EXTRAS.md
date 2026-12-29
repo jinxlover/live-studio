@@ -51,7 +51,7 @@ Every one of them is optional. `three` can be imported as `kit.THREE`.
 |---|---|
 | `id`, `name`, `project` | who it is. `kit.call`, `kit.tell` and `kit.worker` want the `id` |
 | `state` | `working`, `testing`, `waiting` (finished its turn: free), `stuck` (needs an answer) or `done` (closed). The hall counts working and testing as "at work" |
-| `q` | the question it asked you, or nothing: `t`, `text`, `about`, `options` (`label`, `line`), `wait` (it can wait), `window` (only Claude's own window can answer it) |
+| `q` | the question it asked you, or nothing: `t`, `text`, `about`, `options` (`label`, `line`), `wait` (it can wait), `window` (only Claude's own window can answer it), `box` (a question from an open box in Claude) |
 | `where` | `desk`, `break` (the break room) or `lounge` |
 | `doing`, `kind` | one plain line, and its sort: `write`, `read`, `run`, `test`, `web`, `think` |
 | `plan`, `step`, `recap` | its steps (`text`, `state`), the one it is on, its own summary (`text`, `t`). Any of them can be missing |

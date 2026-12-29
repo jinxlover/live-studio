@@ -29,7 +29,7 @@ export async function create(app, W) {
   S.bus = { c, out, room, play, noise };      // the game table makes its own sounds and sends them through here
   S.floor = floor; let last = -1; const foot = (x, z, own, loud = 1, y = 0) => { const k = floor(x, z, y); let i; do i = Math.random() * 5 | 0; while (own && i === last); if (own) last = i; play(step[k][i], { gain: (k === 'concrete' ? .15 : k === 'wood' ? .20 : .15) * loud * rnd(.85, 1.1), rate: rnd(.88, 1.0), dull: k === 'concrete' ? 2600 : 3400, echo: k === 'carpet' ? .15 : .55, at: own ? null : { x, y: 0, z } }); };
   S.step = () => { const m = app.me, sp = Math.hypot(m.vx, m.vz); foot(m.x, m.z, true, Math.min(1.5, .7 + sp / 8), m.y); };
-  S.away = () => play(sent, { gain: .10, rate: .62, echo: .4 }); S.needs = () => { W.pad?.feel('picture'); for (const [i, r] of [1, 1.26].entries()) play(picture, { gain: .8, rate: r, when: i * .16, echo: .7 }); };
+  S.away = () => play(sent, { gain: .10, rate: .62, echo: .4 }); S.arrived = at => { W.pad?.feel('picture'); for (const [i, r] of [1.12, .84].entries()) play(picture, { gain: .6, rate: r, when: i * .15, at, echo: .6 }); }; S.needs = () => { W.pad?.feel('picture'); for (const [i, r] of [1, 1.26].entries()) play(picture, { gain: .8, rate: r, when: i * .16, echo: .7 }); };
   S.sent = () => { W.pad?.feel('sent'); play(sent, { gain: .16, echo: .3 }); }; S.picture = at => { W.pad?.feel('picture'); for (const [i, r] of [.75, 1, 1.5].entries()) play(picture, { gain: .55, rate: r, when: i * .09, at, echo: .9 }); };
 
   const hands = new Map(), fwd = new THREE.Vector3(), up = new THREE.Vector3();

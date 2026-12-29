@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import talk
 from talk import Brain, Talk
 from post import Post
-import names, rest, tabletop
+import box, names, rest, tabletop
 from away import BUSY, Away
 from usage import Usage
 
@@ -35,7 +35,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".glb": "model/gltf-binary",
          ".hdr": "application/octet-stream", ".ogg": "audio/ogg", ".wav": "audio/wav", ".woff2": "font/woff2", ".ttf": "font/ttf",
          ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".webm": "video/webm"}
-EXTRAS, DRAFTS = os.environ.get("STUDIO_EXTRAS") or os.path.join(HERE, "extras"), os.environ.get("STUDIO_DRAFTS", "").split(",")
+EXTRAS, DRAFTS = os.path.normpath(os.environ.get("STUDIO_EXTRAS") or os.path.join(HERE, "extras")), os.environ.get("STUDIO_DRAFTS", "").split(",")
 PICTURE = re.compile(r"\.(png|jpe?g|webp|bmp)$", re.I)
 QUIET_STOP = 180          # seconds without any open window before the server stops itself
 PALETTE = ["#E8833A", "#3BA99C", "#E3B23C", "#C8483B", "#5B8CC9", "#86A94B", "#9A78C2", "#D57F92", "#5FB0C9", "#B98A55"]
@@ -210,6 +210,9 @@ def yours(d, m):
 STUDIO_WORDS = "said to this session in Live Studio"
 
 
+BOXES = box.Boxes(short, choices)          # question boxes that are open in Claude right now, and can be answered here
+
+
 class Tail:
     """Follows one .jsonl log from near its end. Copes with half-written lines and 1 GB files."""
     def __init__(self, path, pics, back=10_000_000):
@@ -308,7 +311,7 @@ class Tail:
         if self.asked[1] and self.asked[0] > max(self.said, (r or {"t": 0})["t"]): return {"t": self.asked[0], "text": self.asked[1], "options": [], "about": ""}
         return None
     def window(self):
-        """A question that is open as a box in its own window. It can only be answered there."""
+        """A question that is open as a box in its own window. With the helper (box.py) it can be answered here too, else only there."""
         x = next((v for v in self.open.values() if v[2] == "ask"), None)
         return {"t": x[0], "text": (self.box or {}).get("text") or x[3], "options": (self.box or {}).get("options") or [], "about": (self.box or {}).get("about") or "", "window": True} if x else None
     def place(self): return self.places.most_common(1)[0][0] if self.places else None
@@ -375,12 +378,13 @@ class Sessions:
             sid, tail = d["sessionId"], self.tail(d["sessionId"]); status = d.get("status") or "idle"
             last = max((tail.last or 0) if tail else 0, (d.get("statusUpdatedAt") or 0) / 1000)
             busy = status not in ("idle", "waiting")
-            stuck = (tail and tail.asking()) or status == "waiting" or (busy and self.alerted(sid) > (tail.last or 0) - 1 if tail else False)
-            q = tail and (tail.window() if stuck else tail.question()); held = q and not stuck and not q.get("wait")      # finished, or still busy with something else, but there is a question for you
-            if stuck and not q and now() - last > 6:      # Claude asks for a permission. Only its own window can give it, but somebody can come and tell you
+            stuck = (tail and tail.asking()) or status == "waiting" or (busy and self.alerted(sid) > (tail.last or 0) - 1 if tail else False) or bool(tail and BOXES.of(sid))
+            box = BOXES.ask(sid, tail.window()) if tail and stuck else None
+            q = tail and ((box or (tail.window() if box is None else None)) if stuck else tail.question()); held = q and not stuck and not q.get("wait")      # finished, or still busy with something else, but there is a question for you
+            if stuck and not q and box is not False and now() - last > 6:      # Claude asks for a permission. Only its own window can give it, but somebody can come and tell you
                 q = {"t": last, "text": "Can you give me your OK?", "options": [], "about": f"I can't go on without it: {tail.doing}" if tail and tail.doing else "", "window": True, "permit": True}
             state = "stuck" if stuck or held else ("testing" if busy and tail and tail.kind == "test" else "working") if busy else "waiting"
-            was = (tail.doing if tail else None) or "Working"; doing = q["text"] if held else ((tail.doing if tail and tail.kind == "ask" else "Waiting for your OK") if stuck else (tail.doing if tail else None) or "Working") if (busy or stuck) else "Free, ready for new orders"
+            was = (tail.doing if tail else None) or "Working"; doing = q["text"] if held or box else ((tail.doing if tail and tail.kind == "ask" else "Waiting for your OK") if stuck else (tail.doing if tail else None) or "Working") if (busy or stuck) else "Free, ready for new orders"
             out.append(self.worker(sid, d.get("name") or "Session", d.get("cwd"), tail, state, doing, last, (d.get("startedAt") or 0) / 1000)); out[-1].update(open=sid in doors, q=q or None, also=was if held and busy else "")      # also: what goes on meanwhile
         self.doors = doors; return out
 
@@ -549,7 +553,7 @@ class Studio:
         except Exception as e: log("add-on", name, what + ":", type(e).__name__, e); return {"ok": False, "why": "The add-on had a problem"}
 
     def own_stamp(self):
-        try: return tuple(os.stat(os.path.join(HERE, f)).st_mtime_ns for f in ("server.py", "talk.py", "post.py", "rest.py", "names.py", "away.py", "usage.py", "tabletop.py", "rules5e.py", "studio.json"))
+        try: return tuple(os.stat(os.path.join(HERE, f)).st_mtime_ns for f in ("server.py", "talk.py", "post.py", "rest.py", "names.py", "away.py", "usage.py", "tabletop.py", "rules5e.py", "box.py", "studio.json"))
         except OSError: return self.own
 
     def sound(self, stamp):
@@ -601,7 +605,7 @@ class Studio:
         finished, put = [], []
         def card(w, **more): return {"id": w["id"], "name": w["name"], "project": w["project"], "colour": self.colour(w["project"]), "t": w["t"], "text": (w.get("recap") or {}).get("text") or "", "steps": len(w.get("plan") or []), "shot": (w["shots"][-1] or {}).get("id") if w["shots"] else None, "open": bool(w.get("open")), **more}
         for w in people:                                        # at a desk, on a break, off the floor, finished for good and gone home, or put away by you
-            if (q := w.get("q")) and not q.get("window") and self.away.since.get("later:" + w["id"]) == q["t"]:      # you said "not now" to this question: it waits, and so do they
+            if (q := w.get("q")) and not q.get("window") and not q.get("box") and self.away.since.get("later:" + w["id"]) == q["t"]:      # you said "not now" to this question: it waits, and so do they
                 w["q"] = dict(q, wait=True); w["doing"], w["state"], w["also"] = (w["also"], "working", "") if w["also"] else ("Free, ready for new orders", "waiting", "")
             tail = self.sessions.tails.get(w["id"]); w["where"] = self.rest.place(w, tail); t = self.away.gone(w, tail.last if tail else w["t"])
             if t: put.append(card(w, away=t))
@@ -631,7 +635,7 @@ class Studio:
                 if now() > slow:
                     self.build = self.app_stamp(); slow = now() + 1.5; self.talk.tidy(); self.post.tidy(); self.rest.tidy_up(); self.rest.tick(self.crowd, self.clients > 0); self.names.tick(self.crowd, self.clients > 0); self.usage.tick(self.clients > 0); self.table.tick(self.clients > 0)
                     if (stamped := self.own_stamp()) != self.own and now() - self.busy > 15 and self.sound(stamped): log("the engine was updated: starting again"); self.stop = True; break
-                text = json.dumps(self.gather(), ensure_ascii=False, separators=(",", ":"))
+                BOXES.scan(); text = json.dumps(self.gather(), ensure_ascii=False, separators=(",", ":"))
                 if text != self.text:
                     with self.changed: self.text = text; self.version += 1; self.changed.notify_all()
             except Exception as e: log("gather:", type(e).__name__, e)
@@ -658,9 +662,15 @@ class Studio:
         w = next((w for p in json.loads(self.text).get("projects", []) for w in p["workers"] if w["id"] == d.get("id")), None); q = (w or {}).get("q"); text = str(d.get("text") or "").strip()[:1500]
         if not q or d.get("t") and abs(float(d["t"]) - q["t"]) > .01: return {"sent": [], "why": "That question isn't open any more"}
         if q.get("window"): return {"sent": [], "why": "This one can only be answered in its own window in Claude"}
+        if d.get("later") and q.get("box"): return {"sent": [], "later": True}          # the box stays open in Claude, and on the desk computer
         if d.get("later"): self.away.since["later:" + w["id"]] = q["t"]; self.away.save(); self.next_slow = 0; return {"sent": [], "later": True}
         k = d.get("pick"); o = q["options"][k] if isinstance(k, int) and 0 <= k < len(q["options"]) else None
         if not o and not text: return {"sent": [], "why": "There was nothing to send"}
+        if q.get("box"):          # straight into the box they opened, one question after the other
+            try: end = BOXES.answer(w["id"], q, k, text)
+            except OSError: return {"sent": [], "why": "The box could not be reached. Answer it in Claude"}
+            if end is None: return {"sent": [], "why": "That box was just closed"}
+            self.next_slow = 0; return {"sent": [{"id": w["id"], "name": w["name"], "ok": True}], "more": not end}
         words = f'My answer to your question "{q["text"]}"\n\n' + (f'{chr(65 + k)}: {o["label"]}' + (f' ({o["line"]})' if o["line"] else "") if o else "") + ("\n\n" if o and text else "") + text
         sent = self.post.send([w["id"]], words)
         if any(x["ok"] for x in sent) and (tail := self.sessions.tails.get(w["id"])): tail.said = max(tail.said, now()); self.next_slow = 0
@@ -805,7 +815,7 @@ def handler(studio, port):
                 return self.send(200, json.dumps({"wav": studio.talk.speak(wid, text) if any(l["text"] == text for l in studio.post.letters) else 0}), TYPES[".json"])
             if what != "say": return self.send(404, "not here")
             self.send_response(200); self.send_header("Content-Type", "application/x-ndjson"); self.send_header("Cache-Control", "no-store"); self.send_header("Connection", "close"); self.end_headers(); self.close_connection = True
-            for x in studio.talk.answer(json.loads(studio.text), wid, short(d.get("text"), 600), bool(d.get("greet")), bool(d.get("far"))): self.wfile.write((json.dumps(x) + "\n").encode()); self.wfile.flush()
+            for x in studio.talk.answer(json.loads(studio.text), wid, short(d.get("text"), 600), bool(d.get("greet")), bool(d.get("far")), bool(d.get("meet"))): self.wfile.write((json.dumps(x) + "\n").encode()); self.wfile.flush()
     return H
 
 

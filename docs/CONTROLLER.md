@@ -24,9 +24,10 @@ buttons are shown. Nothing to install and nothing to switch on: press any button
 | **Options** | the controller page, with a drawing of what every button does where you are | | | |
 
 - **Somebody with a question in front of you:** one answer is marked from the start. D-pad up and down moves it, Cross gives it, Square held says it your way, Circle is "not now".
+- **A question box with several questions:** they stay until the last one. Where you may choose more than one, Cross adds the marked one, and "That's all" ends it.
 - **A question on the console:** the same buttons. Your own words are the last choice, and what you say lands there; nothing goes until Cross. R1 and L1 change the question, Triangle shows their work.
 - **Presses are watched on their own clock** (`watch` in `pad.js`, every 8 ms), so a short press still counts when a busy PC draws only a few pictures a second.
-- **In the overseer's office** the triggers are the wheel: R2 goes in, L2 comes back out. The D-pad steps to the next person, X opens and Circle goes back.
+- **In the overseer's office** the triggers are the wheel: R2 goes in, L2 comes back out. The D-pad steps to the next person, X opens and Circle goes back. L3 calls somebody up for a meeting; in front of them it sends them back.
 - **Switches without a button of their own** are on the Options page: hands-free talking, voices, other sounds, rumble, look speed, looking up
   and down turned round, and filling the screen.
 - **Typing needs the keyboard.** The hint says so, and offers Square to say it instead.

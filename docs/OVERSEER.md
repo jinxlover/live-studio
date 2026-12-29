@@ -16,13 +16,16 @@ see everyone's screen at once, on the office glass itself.
 | | ← → | aim at the next person along |
 | | Space | aim at the next one who needs you |
 | | ↓, or E at the desk | sit down at the console |
+| | H | call the one you aim at up to your office |
 | at a monitor | ← → | the next desk |
+| | H | call them up |
 | | drag or move the mouse | look around the picture when you are close |
 | | E | everything about them |
 | | Esc | back to the window |
 | at the console | arrows, Enter or a click | choose, and open |
 | | Space | the next one who needs you |
 | | Del | put the one you are on away until they have new work. Z brings the last one back |
+| | H, or the button on their picture | call them up. Once they are here, H stands you up in front of them |
 | a question popped in | A to F, or a click | that is your answer |
 | | T | answer in your own words |
 | | X | not now: it waits, and stays on the desk computer |
@@ -32,6 +35,9 @@ see everyone's screen at once, on the office glass itself.
 | | L | back to the newest picture |
 | | T, or V held down | write to them, or say it |
 | | G | go and stand at their desk |
+| | H, or "Call to my office" | call them up |
+| face to face, up here | V held down, or T | talk to them |
+| | H | send them back to their work |
 
 You needn't aim well: the nearest person within reach of the middle is yours, and their card shows who it is and what they are doing.
 Somebody in the break room still has a monitor at their desk, so you can look at it, and G takes you to where they really are.
@@ -47,7 +53,8 @@ Somebody in the break room still has a monitor at their desk, so you can look at
 | Triangle | next who needs you | next who needs you | next who needs you | next who needs you |
 | L1, R1 | | the desk before, after | | the person before, after |
 | D-pad | left, right: somebody else. Down: sit down | | move the frame | move about the page |
-| R3, L3 | | | put away, bring back | |
+| R3 | | | put away | |
+| L3 | call who you aim at. In front of you: send them back | call them up | call them up. Just put somebody away: bring them back | call them up |
 | Square, held | speak | speak | speak | speak |
 
 While a question is up: D-pad up and down marks an answer and Cross sends it, Square held says it your way, Circle is "not now" (you stay seated), Triangle shows their
@@ -60,7 +67,7 @@ On somebody's page with an open question, Square held fills in your answer there
 **Free** is a slim panel of its own at the right, whoever finished last on top. **Clocked out** and **Put away** are the row at the bottom.
 
 Every tile has the person's newest real picture, their name, their state, what they are doing and how old the picture is. No picture yet:
-their last steps with the times. A picture whose file was deleted is skipped.
+how far their plan is, step by step. No plan either: their last steps with the times, or how long ago they last gave a sign. A place nobody has is a screen that is off. A picture whose file was deleted is skipped.
 
 - **The line under a tile** is that person's last 30 minutes, on the same clock for everyone. Bars are activity, square marks are pictures.
   So a quiet person, or two who got stuck at the same moment, can be seen without reading.
@@ -85,8 +92,20 @@ V held down says it your way ("the second one, but smaller" works), T writes it,
 
 The **computer beside the console** (E) keeps all of them: open ones, those that can wait, and what you answered. You answer in your own words or ask
 something back first: a question back goes to that worker's voice, which knows their work, and only "Send this to their session" reaches the session.
-Its lamp glows while somebody is waiting. A box that is open in Claude's own window can only be answered there, and says so. Whoever needs a permission comes over too, after six
+Its lamp glows while somebody is waiting. A question box that is open in Claude is answered here as well, one question after the other ([how](HOW-IT-WORKS.md#questions)). Whoever needs a permission comes over too, after six
 seconds of waiting, and sends you to that window: the hall never approves anything.
+
+## Call somebody up
+
+Press **H** on anybody, up here or in front of them down in the hall, or use the button "Call to my office" on their page. Or say it: "Idris, come up to my office".
+They leave what they stand at, take the stairs and sit down at the open end of your desk, in about ten to fifteen seconds. Stand up from the console and you are facing them.
+
+- **They speak first**, once: where their work stands, and what they need. It is a real answer about their real work, made on the spot like every other one.
+- **Their session never stops for it.** What you tell them goes the usual way: talk is talk, and an order still waits for your yes.
+- **Four at a time**: two chairs, two places to stand, all beside the wall of screens and never in front of it. A fifth is refused, and the hall says so.
+- **They go back** when you press H in front of them or say "that's all". On their own: 45 seconds after you left the office, or after five minutes if you never came.
+- Somebody whose session is closed can't be called, and the hall says that too.
+- Do they have a question? They bring it, get their answer, and sit down again.
 
 ## How it works
 
@@ -94,6 +113,7 @@ seconds of waiting, and sends you to that window: the hall never approves anythi
 |---|---|
 | `asking.js` | who has a question, the way they walk to you, their card, the one that pops in at the console, the desk computer |
 | `overseer.js` | the window, the crane, the console, the keys |
+| `summon.js` | calling somebody up: the places, the words you can say, when they speak and when they leave. Walking there is in `people.js` (`P.guest`) |
 | `overwall.js` | the layout (`layout(at work, free, closed)`), and the same wall drawn on the glass in the room |
 | `overseer.css` | the console's look. Every size is a share of the glass (`--u`), so it reads the same in every window |
 | `build/office.py` | the cabin and its stairs. `hall.py` puts it in the hall and bakes its light |
@@ -108,6 +128,8 @@ underside in `main.js`, `W.eye` in `people.js` and `talk.js`, and the Create but
   left, so it feels even all the way. The wheel catches for a moment at 1.
 - **The path** goes over the bays' beams and comes down in front of the desk, never through a wall or a person.
 - **Sharpness.** The monitor gets the full picture when you come near, and the small one back when you leave.
+- **The wall is solid.** A dark board stands behind the glass, so nothing of the hall shines through the tiles. You look out into the hall beside it.
+- **Few people free?** Then their cards grow and show more of what they said last.
 - **Light on the graphics card.** Tiles load small pictures. The hall behind the console is drawn about four times a second, and the glass
   in the room is painted again only when something on it changed.
 - **After an update** you are still where you were, with the same person open and your unsent words in the box (`window.studioOver`).
@@ -121,6 +143,12 @@ From `build/`. `tests/crowd.js` fills the page with a made-up crew, only in that
 
 ```bash
 W=1920 H=1080 PRE=tests/crowd.js ./drive.sh tests/overseer.json        # window, monitor, pixels, console, a page, their desk; pictures in shots/overseer_*.jpg
+tests/run_sum.sh 8901 tests/summon3.json tests/summon_pre.js --calm        # calling four up, by button and by voice, and sending them back; answers are pretend
+tests/run_sum.sh 8902 tests/summon5.json tests/summon_pad.js --calm        # the same on a pretend controller
+python tests/box.py 8903 tests/box_pad.json tests/box_pad.js              # two workers open a question box: answered on the floor, then at the console, on a pretend controller
+python tests/box.py 8904 tests/box_keys.json tests/box_keys.js            # the same by keyboard, with an answer in your own words
+python tests/box_close.py                                                             # answered in Claude first: does the helper let go? box_dead.py: and when it is ended without a word?
+node tests/walls.mjs                                                                  # every mix of 0 to 30 at work and 0 to 14 free: does each tile fit on the wall?
 ```
 
 `CROWD=1`, `12` or `30` at the top of `crowd.js` sets how many are at work. A fresh `PORT` for each copy you test: an engine that is still

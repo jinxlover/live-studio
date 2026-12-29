@@ -17,6 +17,19 @@ comes with Windows.
 
 **Natural voices** (optional): unpack a sherpa-onnx Kokoro model into `voice/natural/`.
 
+## Question boxes
+
+A session can open a question box in Claude. To answer those in the hall, let Claude start the studio's helper with every box. Add this to
+`~/.claude/settings.json`, with your own two paths, beside whatever `hooks` are there already:
+
+```json
+{ "hooks": { "PermissionRequest": [ { "matcher": "AskUserQuestion", "hooks": [
+  { "type": "command", "command": "C:/Python313/python.exe", "args": ["C:/LiveStudio/box.py"], "timeout": 21600 } ] } ] } }
+```
+
+Keep the matcher exactly like that: it is what keeps permissions out of it. The box still opens in Claude as before, and either place can answer.
+Take the entry out again and everything is as it was.
+
 ## studio.json
 
 | Setting | Does |

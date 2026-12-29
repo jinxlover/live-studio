@@ -206,13 +206,14 @@ class Talk:
         while len(self.wavs) > 60: self.wavs.popitem(last=False)
         return n
 
-    def answer(self, state, wid, heard, greet=False, far=False):
+    def answer(self, state, wid, heard, greet=False, far=False, meet=False):
         """Yields {"say": sentence, "wav": number} as each sentence is ready, so the first words come quickly."""
         text, me = facts(state, wid)
         if not me: yield {"end": True, "why": "That worker has just left"}; return
         b = self.brain(wid); fresh = b.told is None; past = self.said.setdefault(wid, deque(maxlen=8)); lead = ""
         if fresh and past: lead = "Earlier in this visit:\n" + "\n".join(past) + "\n\n"
-        ask = "(The visitor has just walked up to you and has not said anything. In ONE short sentence, tell them what you are on right now. Don't repeat an earlier line.)" if greet else (f"The visitor calls you by name from across the hall, over the suit radio: \"{heard}\"" if far and wid != "*" else f"The visitor says: \"{heard}\"")
+        come = "(The visitor has called you up to their office, and you have just sat down across their desk. You speak first. In two short sentences: where your work really stands now, and what you need from them or what comes next, if FACTS says so. Don't mention being called, and don't repeat an earlier line.)"
+        ask = come if greet and meet else "(The visitor has just walked up to you and has not said anything. In ONE short sentence, tell them what you are on right now. Don't repeat an earlier line.)" if greet else (f"The visitor calls you by name from across the hall, over the suit radio: \"{heard}\"" if far and wid != "*" else ("Across the desk in their office, the visitor" if meet else "The visitor") + f" says: \"{heard}\"")
         b.told = text; words = queue.Queue(); whole = []
         def think():
             buf = ""
@@ -236,5 +237,5 @@ class Talk:
             try: yield {"say": s, "wav": self.speak(wid, s)}
             except Exception as e: self.log("speaking:", e); yield {"say": s, "wav": 0}
         if not greet: past.append("Visitor: " + heard)
-        if BREAK and me.get("where") == "break": BREAK.heard(me, None if greet else heard, " ".join(whole))
+        if BREAK and me.get("where") == "break" and not meet: BREAK.heard(me, None if greet else heard, " ".join(whole))
         past.append("You: " + " ".join(whole)); yield {"end": True}

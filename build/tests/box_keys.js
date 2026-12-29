@@ -1,0 +1,4 @@
+// the voice is pretend: what the page would have asked it is kept in window.SAID, and nothing is spent
+{ const f = window.fetch; window.SAID = []; window.fetch = (u, o) => { if (String(u).startsWith('/talk/say')) { SAID.push(JSON.parse(o.body)); return Promise.resolve(new Response('{"say":"(pretend answer)","wav":0}\n{"end":true}\n')); } return f(u, o); }; }
+// half the crew without a picture, and some with a single sign of life, like the helpers a game session starts
+{ const P = JSON.parse; JSON.parse = (t, f) => { const o = P(t, f); let n = 0; if (o && Array.isArray(o.projects) && o.projects[0]?.workers) for (const p of o.projects) for (const w of p.workers) { if (w.state === 'waiting') continue; n++; if (n % 4 === 1) continue; w.shots = []; if (n % 4 === 3) { w.plan = []; w.events = (w.events || []).slice(-1); w.t -= 780; } else if (n % 4 === 0) w.plan = []; } return o; }; }

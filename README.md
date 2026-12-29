@@ -55,6 +55,7 @@ It needs Windows, Python 3.11 or newer with Pillow, and Claude Code. Setting it 
 | V (hold) | speak to whoever you face, or start with a name to call somebody from anywhere |
 | T or Enter | type to them instead |
 | O | up to the overseer's office: everybody's screen at once, and right into any of them. O again brings you back |
+| H | call a worker up to your office for a meeting. H in front of them there sends them back |
 | B / N / M | hands-free talking / voices / other sounds, on or off |
 | Mouse wheel | older and newer pictures at the big wall |
 | F11 / Esc | fill the screen / let go of the mouse |
@@ -75,6 +76,7 @@ A PS5 controller works too: press any button on it to walk in, and Options shows
 | `away.py` | keeps who you have put away, until they have new work |
 | `usage.py` | asks Claude Code how much of the plan is used |
 | `tabletop.py`, `rules5e.py`, `srd.json`, `tabletop/` | the game in the loft: rules, dice, minds, story ([docs/TABLETOP.md](docs/TABLETOP.md)) |
+| `box.py` | lets you answer the question boxes that sessions open in Claude ([setup](docs/SETUP.md#question-boxes)) |
 | `post.py` | carries your confirmed words to the real sessions, and their replies back |
 | `app/` | what the hall is running right now |
 | `build/dev/` | the same files, where changes are made first |

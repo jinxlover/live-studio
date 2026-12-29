@@ -1,0 +1,12 @@
+[{"until":"(app.state?.projects||[]).flatMap(p=>p.workers).length>8&&!!app.world.summon&&app.world.people.all.size>8","limit":30000,"name":"hall is up"},
+{"js":"(window.S=()=>app.world.summon,window.A=()=>app.world.people.all,window.L=[...A().values()].filter(x=>x.w.state!=='done').sort((a,b)=>a.w.state<b.w.state?1:-1),window.ID=L[0].id,L.map(x=>[x.w.name,x.w.state]))"},
+{"key":"KeyO","text":"o"},{"wait":1500},{"js":"[S().call(L[0].id),S().call(L[1].id),S().call(L.at(-1).id),S().call(L[3].id),S().call(L[4].id)]","name":"five called, four places"},
+{"until":"Object.values(S().now()).filter(h=>h.in).length===4","limit":50000,"name":"all four are here"},
+{"js":"(app.world.over.meet(ID),1)"},{"wait":1300},{"js":"[SAID.map(s=>[A().get(s.id).w.name,s.greet,s.meet]),document.getElementById('prompt').innerText]","name":"spoken first"},{"shot":"shots/sum_4_meeting.jpg"},
+{"js":"(app.me.x=2.3,app.me.z=10.1,app.me.yaw=1.1,app.me.pitch=-.1,1)"},{"wait":700},{"shot":"shots/sum_6_four.jpg"},
+{"until":"Object.values(S().now()).every(h=>h.met)","limit":20000,"name":"everybody has spoken once"},{"js":"SAID.length","name":"how many asked"},
+{"js":"(window.N=A().get(L[1].id).w.name,app.world.talk.ask(N+', that\\'s all, thanks'),S().has(L[1].id))","name":"dismissed by voice"},
+{"js":"(app.world.talk.ask(N+', could you fix the office lights'),[S().has(L[1].id),SAID.at(-1)?.text])","name":"an order stays an order"},
+{"wait":600},{"js":"(app.world.talk.drop(),app.world.talk.ask(N+', come up to my office please'),S().has(L[1].id))","name":"called by voice"},
+{"js":"(app.world.over.meet(ID),1)"},{"wait":500},{"key":"KeyH","text":"h"},{"wait":200},{"js":"[S().has(ID),document.getElementById('toast').textContent]","name":"H sends back"},
+{"until":"(()=>{const x=A().get(ID);return x.at.key.startsWith('seat')&&!x.path.length&&x.pos.y<.5})()","limit":40000,"name":"at their desk again"}]
