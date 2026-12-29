@@ -1,7 +1,7 @@
 # The overseer's office
 
 A cabin over the entrance. From its window you see the whole hall and can go right into anybody's monitor in one move. From its desk you
-see everyone's screen at once, on the office glass itself.
+see everyone's screen at once, on a control-room wall that stands to the left of it.
 
 ![The console](console.jpg)
 
@@ -64,7 +64,8 @@ On somebody's page with an open question, Square held fills in your answer there
 ## What the console shows
 
 **At work** fills the wall, as large as it goes: working, testing and needing an answer. A fresh look puts whoever needs you first.
-**Free** is a slim panel of its own at the right, whoever finished last on top. **Clocked out** and **Put away** are the row at the bottom.
+**At work, no picture yet** is the tall monitor beside it: helpers with no picture, no plan and no steps to show get a small card with their whole job on it.
+**Free** stands under them, whoever finished last on top. **Clocked out** and **Put away** are the row at the bottom.
 
 Every tile has the person's newest real picture, their name, their state, what they are doing and how old the picture is. No picture yet:
 how far their plan is, step by step. No plan either: their last steps with the times, or how long ago they last gave a sign. A place nobody has is a screen that is off. A picture whose file was deleted is skipped.
@@ -102,7 +103,7 @@ They leave what they stand at, take the stairs and sit down at the open end of y
 
 - **They speak first**, once: where their work stands, and what they need. It is a real answer about their real work, made on the spot like every other one.
 - **Their session never stops for it.** What you tell them goes the usual way: talk is talk, and an order still waits for your yes.
-- **Four at a time**: two chairs, two places to stand, all beside the wall of screens and never in front of it. A fifth is refused, and the hall says so.
+- **Four at a time**: two chairs across the desk, a place beside them and one at your side. Nobody is ever in front of the wall of screens. A fifth is refused, and the hall says so.
 - **They go back** when you press H in front of them or say "that's all". On their own: 45 seconds after you left the office, or after five minutes if you never came.
 - Somebody whose session is closed can't be called, and the hall says that too.
 - Do they have a question? They bring it, get their answer, and sit down again.
@@ -114,7 +115,8 @@ They leave what they stand at, take the stairs and sit down at the open end of y
 | `asking.js` | who has a question, the way they walk to you, their card, the one that pops in at the console, the desk computer |
 | `overseer.js` | the window, the crane, the console, the keys |
 | `summon.js` | calling somebody up: the places, the words you can say, when they speak and when they leave. Walking there is in `people.js` (`P.guest`) |
-| `overwall.js` | the layout (`layout(at work, free, closed)`), and the same wall drawn on the glass in the room |
+| `overwall.js` | the layout (`layout(at work, helpers without a picture, free, closed)`), and the same wall drawn as one picture |
+| `overrig.js` | the wall in the room: the steel rig, a framed monitor for each place in that layout, and the light behind them |
 | `overseer.css` | the console's look. Every size is a share of the glass (`--u`), so it reads the same in every window |
 | `build/office.py` | the cabin and its stairs. `hall.py` puts it in the hall and bakes its light |
 
@@ -128,7 +130,9 @@ underside in `main.js`, `W.eye` in `people.js` and `talk.js`, and the Create but
   left, so it feels even all the way. The wheel catches for a moment at 1.
 - **The path** goes over the bays' beams and comes down in front of the desk, never through a wall or a person.
 - **Sharpness.** The monitor gets the full picture when you come near, and the small one back when you leave.
-- **The wall is solid.** A dark board stands behind the glass, so nothing of the hall shines through the tiles. You look out into the hall beside it.
+- **The wall of screens stands on its own rig**, left of the desk and turned towards it. Its place, height and turn are `RIG` in `place()` at the end of `overseer.js`;
+  the seat's view, what you can't walk through and the picture for the hall behind it all follow. The window in front of the desk is a clear view, and the look-out is
+  the corner behind the rig. The strip of light on top turns orange while somebody needs you.
 - **Few people free?** Then their cards grow and show more of what they said last.
 - **Light on the graphics card.** Tiles load small pictures. The hall behind the console is drawn about four times a second, and the glass
   in the room is painted again only when something on it changed.
@@ -148,7 +152,7 @@ tests/run_sum.sh 8902 tests/summon5.json tests/summon_pad.js --calm        # the
 python tests/box.py 8903 tests/box_pad.json tests/box_pad.js              # two workers open a question box: answered on the floor, then at the console, on a pretend controller
 python tests/box.py 8904 tests/box_keys.json tests/box_keys.js            # the same by keyboard, with an answer in your own words
 python tests/box_close.py                                                             # answered in Claude first: does the helper let go? box_dead.py: and when it is ended without a word?
-node tests/walls.mjs                                                                  # every mix of 0 to 30 at work and 0 to 14 free: does each tile fit on the wall?
+node tests/walls.mjs                                                                  # every mix of 0 to 30 at work, 0 to 12 helpers without a picture and 0 to 14 free: does each tile fit on the wall?
 ```
 
 `CROWD=1`, `12` or `30` at the top of `crowd.js` sets how many are at work. A fresh `PORT` for each copy you test: an engine that is still

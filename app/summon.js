@@ -8,9 +8,9 @@ export function create(app, W, place) {
   const S = {}, P = W.people, me = app.me, name = id => W.find(id)[0]?.name || P.all.get(id)?.w.name || 'They'; P.guest = new Map(); S.has = id => { const h = mem.here[id]; return !h ? '' : h.in ? 'here' : 'coming'; }; S.waiting = () => Object.keys(mem.here).filter(id => mem.here[id].in && !mem.here[id].met);
   if (!place) return Object.assign(S, { off: true, call() {}, back() {}, toggle() {}, facing: () => null, hot: () => null, heard: () => null, press: () => false, update() {}, dispose() {} });
 
-  // ---- where they go: two chairs at the open end of the desk, two places on the floor behind them. All of it beside the wall of screens, never in front of it
+  // ---- where they go: two chairs across the desk, a place beside them and one at your side. The wall of screens stands to the left, so nobody is ever in front of it
   const desk = place.seat, y = place.y, look = (x, z) => Math.atan2(desk.x - x, desk.z - z), at = (x, z) => new V3(x, y, z);
-  const SPOTS = [[-1.98, -.34, -.75, -.45], [-2.55, .62, -.75, -.30], [-3.25, -.85], [-3.75, .02]].map(([dx, dz, vx, vz], n) => { const p = at(desk.x + dx, desk.z + dz), yaw = look(p.x, p.z), sit = vx !== undefined; return { p, yaw, home: yaw, key: 'guest' + n, near: true, guest: true, sit, clip: sit ? 'sit' : 'idle', via: sit ? at(p.x + vx, p.z + vz) : null, chair: sit ? P.chairAt('guest' + n, p, yaw) : null }; });
+  const SPOTS = [[.28, -1.30, -.62, .02], [-.88, -1.28, -.62, .02], [1.48, -1.30], [1.60, .12]].map(([dx, dz, vx, vz], n) => { const p = at(desk.x + dx, desk.z + dz), yaw = look(p.x, p.z), sit = vx !== undefined; return { p, yaw, home: yaw, key: 'guest' + n, near: true, guest: true, sit, clip: sit ? 'sit' : 'idle', via: sit ? at(p.x + vx, p.z + vz) : null, chair: sit ? P.chairAt('guest' + n, p, yaw) : null }; });
 
   const inOffice = () => { const [x0, z0, x1, z1] = place.box; return me.y > y - .6 && me.x > x0 - .3 && me.x < x1 + .3 && me.z > z0 - .3 && me.z < z1 + .3; }, mode = () => { const m = W.over?.mode(); return m === 'look' ? '' : m || ''; }, shown = () => { W.over?.redraw?.(); };
   const send = id => { const x = P.all.get(id); if (x?.last) { x.later = null; x.news(...x.last); } };
