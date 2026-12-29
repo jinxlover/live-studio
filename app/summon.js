@@ -8,9 +8,9 @@ export function create(app, W, place) {
   const S = {}, P = W.people, me = app.me, name = id => W.find(id)[0]?.name || P.all.get(id)?.w.name || 'They'; P.guest = new Map(); S.has = id => { const h = mem.here[id]; return !h ? '' : h.in ? 'here' : 'coming'; }; S.waiting = () => Object.keys(mem.here).filter(id => mem.here[id].in && !mem.here[id].met);
   if (!place) return Object.assign(S, { off: true, call() {}, back() {}, toggle() {}, facing: () => null, hot: () => null, heard: () => null, press: () => false, update() {}, dispose() {} });
 
-  // ---- where they go: two chairs across the desk, a place beside them and one at your side. The wall of screens stands to the left, so nobody is ever in front of it
+  // ---- where they go: two chairs across the desk, a place beside them and one at your side. The wall of screens fills the opening to the left and has a chair of its own, so nobody is ever in front of it
   const desk = place.seat, y = place.y, look = (x, z) => Math.atan2(desk.x - x, desk.z - z), at = (x, z) => new V3(x, y, z);
-  const SPOTS = [[.28, -1.30, -.62, .02], [-.88, -1.28, -.62, .02], [1.48, -1.30], [1.60, .12]].map(([dx, dz, vx, vz], n) => { const p = at(desk.x + dx, desk.z + dz), yaw = look(p.x, p.z), sit = vx !== undefined; return { p, yaw, home: yaw, key: 'guest' + n, near: true, guest: true, sit, clip: sit ? 'sit' : 'idle', via: sit ? at(p.x + vx, p.z + vz) : null, chair: sit ? P.chairAt('guest' + n, p, yaw) : null }; });
+  const SPOTS = [[1.02, -1.30, -.62, .02], [-1.15, -1.28, -.62, .02], [.35, -1.36], [1.60, .12]].map(([dx, dz, vx, vz], n) => { const p = at(desk.x + dx, desk.z + dz), yaw = look(p.x, p.z), sit = vx !== undefined; return { p, yaw, home: yaw, key: 'guest' + n, near: true, guest: true, sit, clip: sit ? 'sit' : 'idle', via: sit ? at(p.x + vx, p.z + vz) : null, chair: sit ? P.chairAt('guest' + n, p, yaw) : null }; });
 
   const inOffice = () => { const [x0, z0, x1, z1] = place.box; return me.y > y - .6 && me.x > x0 - .3 && me.x < x1 + .3 && me.z > z0 - .3 && me.z < z1 + .3; }, mode = () => { const m = W.over?.mode(); return m === 'look' ? '' : m || ''; }, shown = () => { W.over?.redraw?.(); };
   const send = id => { const x = P.all.get(id); if (x?.last) { x.later = null; x.news(...x.last); } };
@@ -29,10 +29,10 @@ export function create(app, W, place) {
   // ---- in front of you
   S.facing = () => { if (mode() || !inOffice()) return null; const x = P.facing(); return x && mem.here[x.id]?.in ? x : null; };
   S.spot = id => SPOTS[mem.here[id]?.n]?.p || null; const K = () => app.pad?.last === 'pad' ? 'l3' : 'H';
-  S.hot = () => { if (app.seat || W.asking?.open()) return null; const x = S.facing(); if (!x) return null; const h = W.talk?.hot(); if (!h?.run || W.talk.card()) return h; return { ...h, say: `Look at ${x.w.name}'s work`, run: () => W.over.page(x.id), more: [...(h.more || []), [K(), 'send them back']] }; };
+  S.hot = () => { if (W.sat() || W.asking?.open() || W.over?.chair()) return null; const x = S.facing(); if (!x) return null; const h = W.talk?.hot(); if (!h?.run || W.talk.card()) return h; return { ...h, say: `Look at ${x.w.name}'s work`, run: () => W.over.page(x.id), more: [...(h.more || []), [K(), 'send them back']] }; };
   /** H, or the left stick pressed in: whoever is in front of you, else whoever you aim at from the window. */
   S.press = () => { const g = S.facing(); if (g) { S.toggle(g.id, true); return true; } const id = inOffice() ? W.over?.aimed() : P.facing()?.id; if (!id) return false; S.toggle(id); return true; };
-  const key = e => { if (e.code !== 'KeyH' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || mode() || /^(TEXTAREA|INPUT)$/.test(e.target?.tagName || '') || !app.active() || app.seat || W.asking?.open() || W.talk?.card()) return; S.press(); }; addEventListener('keydown', key);
+  const key = e => { if (e.code !== 'KeyH' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || mode() || /^(TEXTAREA|INPUT)$/.test(e.target?.tagName || '') || !app.active() || W.sat() || W.asking?.open() || W.talk?.card()) return; S.press(); }; addEventListener('keydown', key);
 
   // ---- said out loud: "Idris, come up to my office", and "that's all" when you are done
   const TO = '(?:on|over|up|in|into|to|back|by|along|here|me|see|and|right|now)', ROOM = '(?:my|the) office', COME = new RegExp(`\\b(?:come|pop|head|walk|report|go)(?: ${TO})* ${ROOM}\\b|\\b(?:meet|see|need|want|like)(?: (?:me|you|to|see|a|meeting|with|up))* (?:in|up in|at) ${ROOM}\\b|\\bcome (?:on )?(?:up ?stairs|up here)\\b|^(?:\\w+ ){0,3}my office(?: now| please)*$`), LEAVE = /^(?:\w+ ){0,3}(?:that ?s (?:all|it)|that is all|that ?(?:ll|will) be all|dismissed|you (?:can|may) go(?: back| now)?|meeting(?: is| s)? over|(?:head|go) back(?: down)?(?: to your desk)?)(?: now| then| for now| thanks| thank you| \w+)?$/;
@@ -49,7 +49,7 @@ export function create(app, W, place) {
     if ((slow += dt) < .25) return; const step = slow; slow = 0; if (!Object.keys(mem.here).length) { gone = 0; return; }
     if (app.state && P.all.size) for (const id in mem.here) { const w = W.find(id)[0]; if (!w || w.state === 'done') { delete mem.here[id]; P.guest.delete(id); shown(); } }          // closed or put away while they were with you
     gone = mine || m ? 0 : gone + step; for (const id in mem.here) { const h = mem.here[id]; if (mine && h.in) h.seen = (h.seen || 0) + step; if (h.in && ((h.met || h.seen > 5) && gone > 45 || gone > 300 && t - h.in > 300)) S.back(id); }          // you left: they go back to their desk, and wait a while longer if you never came
-    if (m || !mine || app.seat || W.asking?.open() || W.asking?.now() || app.front === false || !(app.locked || app.pad?.in || app.test) || !W.talk?.free()) return;
+    if (m || !mine || W.sat() || W.asking?.open() || W.asking?.now() || app.front === false || !(app.locked || app.pad?.in || app.test) || !W.talk?.free()) return;
     const front = S.facing()?.id, next = Object.keys(mem.here).sort((a, b) => (b === front) - (a === front)).find(id => { const h = mem.here[id]; return h.in && !h.met && t - h.in > .7 && P.all.get(id)?.near < 6.5; }); if (next) { mem.here[next].met = true; W.talk.greet(next); }
   };
   S.now = () => Object.fromEntries(Object.entries(mem.here).map(([id, h]) => [id, { ...h, up: P.all.get(id)?.pos.y > y - .3, left: P.all.get(id)?.path.length }]));          // for tests

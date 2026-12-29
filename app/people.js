@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+const { helpers } = await import('./helpers.js' + new URL(import.meta.url).search);
 const DIN = 'Bahnschrift, "Segoe UI", sans-serif', V3 = THREE.Vector3, lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
 export const DOES = { write: 'Writing', run: 'Running a job', test: 'Testing', read: 'Reading', look: 'Looking at a picture', web: 'Looking things up', talk: 'Talking it over', think: 'Thinking', ask: 'Has a question', shot: 'Looking at a picture' };
 const EYE = { working: 0, testing: 4, stuck: 2, waiting: 1, done: 3 }, GLOW = { working: '#8fe3a4', testing: '#7cc8f5', stuck: '#ff7a3c', waiting: '#cfe3e6', done: '#9fb0ab' };
@@ -110,28 +111,26 @@ export async function create(app, W, asset, STATE) {
     dispose() { this.mix.stopAllAction(); this.g.removeFromParent(); this.card.s.removeFromParent(); this.card.dispose(); this.mat.dispose(); this.mesh.skeleton.dispose(); const i = W.solids.indexOf(this.box); if (i >= 0) W.solids.splice(i, 1); }
   }
 
-  // ---- helpers: small drones that hover at the desk of whoever called them
-  const drones = new Map();
-  function drone(h, boss, n) { let d = drones.get(h.id); if (!d) { const m = suitMaterial(new THREE.Color(boss.colour)), g = new THREE.Mesh(piece('drone'), m); m.userData.u.glow.value.set('#ffe0a8'); d = { g, m, card: new Card(), seed: Math.random() * 9, p: boss.pos.clone().setY(2.6) }; scene.add(g, d.card.s); drones.set(h.id, d); } d.h = h; d.boss = boss; d.n = n; d.seen = true; return d; }
+  const crew = helpers(app, W, P, { drone: piece('drone'), suit: suitMaterial, Card });      // the helpers they call in: helpers.js
 
   let first = true;
   P.news = slots => {
-    const seen = new Set(), sofas = (W.fr.an.sofa || []).map(o => spot(o, true)); let rest = 0; for (const d of drones.values()) d.seen = false;
-    const meet = (w, p, slot, i, place) => { let x = P.all.get(w.id); if (!x) { x = new Person(w.id, w, p.colour); x.fresh = first || place.sofa; if (!x.fresh) { x.at = { ...W.rest.entry, key: 'door' }; x.pos.copy(x.at.p); x.yaw = x.at.yaw; W.rest.knock(); } P.all.set(w.id, x); } seen.add(w.id); if (x.tour) { x.tour = null; x.at = { key: 'back', p: x.pos.clone(), yaw: x.yaw }; } x.news(w, p.colour, slot, i, place); w.helpers.forEach((h, n) => drone(h, x, n)); };
+    const seen = new Set(), sofas = (W.fr.an.sofa || []).map(o => spot(o, true)); let rest = 0; crew.start();
+    const meet = (w, p, slot, i, place) => { let x = P.all.get(w.id); if (!x) { x = new Person(w.id, w, p.colour); x.fresh = first || place.sofa; if (!x.fresh) { x.at = { ...W.rest.entry, key: 'door' }; x.pos.copy(x.at.p); x.yaw = x.at.yaw; W.rest.knock(); } P.all.set(w.id, x); } seen.add(w.id); if (x.tour) { x.tour = null; x.at = { key: 'back', p: x.pos.clone(), yaw: x.yaw }; } x.news(w, p.colour, slot, i, place); w.helpers.forEach(h => crew.meet(h, x)); };
     slots.forEach(s => { let bench = true, plan = true; for (let i = 0; i < 4; i++) { const w = s.data?.workers[i], k = s.side + s.z + ':' + i; if (!w) { const c = chairs.get(k); if (c) c.m.visible = c.sh.visible = false; continue; } const c = chair(s, i); c.m.visible = c.sh.visible = true; c.m.material.userData.u.pc.value[8].set(...new THREE.Color(s.data.p.colour).multiplyScalar(.55).toArray()); const b = w.state === 'testing' && bench, th = !b && plan && w.state === 'working' && w.plan?.length && w.kind === 'think' && app.now() - w.t > 7; if (b) bench = false; if (th) plan = false; const off = w.where === 'break'; if (!off) W.rest.leave(w.id); meet(w, s.data.p, s, i, { bench: b, plan: th, rest: off ? W.rest.spot(w.id) : null }); } });
     for (const p of app.state.projects) for (const w of p.workers) if (w.state === 'done') { const n = rest++; meet(w, p, null, 0, n < sofas.length ? { sofa: sofas[n], n } : { rest: W.rest.spot(w.id) }); }
-    for (const [id, x] of P.all) if (!seen.has(id)) { const f = (app.state.finished || []).concat(app.state.away || []).find(q => q.id === id); if (f && !x.tour && !x.out) x.leave(f); if (f && !x.out) continue; x.dispose(); P.all.delete(id); } for (const [id, d] of drones) if (!d.seen) { d.g.removeFromParent(); d.card.s.removeFromParent(); d.card.dispose(); d.m.dispose(); drones.delete(id); } first = false;
+    for (const [id, x] of P.all) if (!seen.has(id)) { const f = (app.state.finished || []).concat(app.state.away || []).find(q => q.id === id); if (f && !x.tour && !x.out) x.leave(f); if (f && !x.out) continue; x.dispose(); P.all.delete(id); } first = false;
   };
-  P.kit = { root: store.root, clips };      // the same body and movements for the people at the game table, who are nobody's workers
+  P.crew = crew; P.kit = { root: store.root, clips };      // the same body and movements for the people at the game table, who are nobody's workers
   P.learn = async n => { if (clips[n]) return true; try { const g = await asset(`/assets/moves/${n.replace(/ /g, '_')}.glb`, u => new GLTFLoader().loadAsync(u)), c = g.animations[0].clone(); c.name = n; c.tracks = c.tracks.filter(t => /\.quaternion$/.test(t.name) || /Hips\.position$/.test(t.name)); clips[n] = c; moves.add(n); return true; } catch { return false; } }; P.lasts = n => { const d = clips[n]?.duration || 6; return Math.max(d, Math.ceil(5 / d) * d) - .3; };      // a movement somebody chose: fetched when it is first used, done once, or a few times when it is short
   P.shift = ids => { for (const id of ids) { const x = P.all.get(id); if (x?.last && x.w.where === 'break') { x.last[4] = { ...x.last[4], rest: W.rest.spot(id) }; x.news(...x.last); } } };
   P.update = (dt, t) => { const me = W.eye || app.me;      /* W.eye: where your eyes are while the overseer's crane or console has them */ for (const c of chairs.values()) c.busy = false; for (const [id, x] of P.all) { x.update(dt, t, me); if (x.out) { x.dispose(); P.all.delete(id); } }
     for (const c of chairs.values()) { const y = c.busy ? c.want : c.home.yaw + .5 * Math.sin(c.home.p.z * 3 + c.home.p.x) * (c.meet ? 0 : 1); c.yaw += angle(c.yaw, y) * (1 - Math.exp(-dt * 4)); c.m.rotation.y = c.yaw; c.m.position.copy(c.home.p); if (!c.busy && !c.meet) { c.m.position.x += Math.sin(c.home.yaw) * .28; c.m.position.z += Math.cos(c.home.yaw) * .28; } }
-    for (const d of drones.values()) { const b = d.boss, a = b.at.yaw || 0, s = d.n % 2 ? 1 : -1, r = .93 + .10 * Math.floor(d.n / 2), wx = b.pos.x + Math.cos(a) * s * r + Math.sin(a) * -.12, wz = b.pos.z - Math.sin(a) * s * r + Math.cos(a) * -.12, wy = 1.42 + .10 * (d.n % 3) + Math.sin(t * 1.3 + d.seed) * .05; d.p.lerp(new V3(wx, wy, wz), 1 - Math.exp(-dt * 1.8)); d.g.position.copy(d.p); d.g.rotation.set(Math.sin(t * .9 + d.seed) * .07, a + Math.sin(t * .5 + d.seed) * .5, Math.sin(t * 1.1 + d.seed) * .06); const cd = Math.hypot(d.p.x - me.x, d.p.z - me.z), cs = d.card.s; cs.position.set(d.p.x, d.p.y + .2, d.p.z); const z = .62; cs.scale.set(z, z * 248 / 768, 1); cs.material.opacity = clamp((3.4 - cd) / .8, 0, 1) * (1 - (W.hush || 0)); cs.visible = cs.material.opacity > .02; if (cs.visible) d.card.draw({ name: 'Helper', state: 'working', step: d.h.name, doing: d.h.doing, kind: d.h.kind, helpers: [] }, b.colour, ['Helper', '#ffe0a8'], ''); }
+    crew.update(dt, t, me);
   };
   /** Whoever you are standing in front of and looking at. */
   P.facing = () => { let best = null, score = 0; const me = W.eye || app.me, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw); for (const x of P.all.values()) { const dx = x.pos.x - me.x, dz = x.pos.z - me.z, d = Math.hypot(dx, dz); if (d > 3.6 || Math.abs((me.y || 0) - x.pos.y) > 1.5) continue; const c = (dx * fx + dz * fz) / (d || 1), s = c - d * .09; if (c > .72 && s > score) { score = s; best = x; } } return best; };
   P.salute = id => { const x = P.all.get(id); if (x) x.nod = app.clock + 2.2; };
-  P.dispose = () => { for (const x of P.all.values()) x.dispose(); for (const d of drones.values()) { d.card.dispose(); d.m.dispose(); } for (const m of dead) m.dispose(); };
+  P.dispose = () => { for (const x of P.all.values()) x.dispose(); crew.dispose(); for (const m of dead) m.dispose(); };
   P.give = () => null; return P;
 }

@@ -40,7 +40,7 @@ export async function create(app) { let gone = false;
   const maps = {}; await Promise.all([...new Set(Object.values(LOOK).map(l => l[5]).filter(Boolean))].map(async n => { const [c, nn, r] = await Promise.all(['c', 'n', 'r'].map(k => tex(n, k))); maps[n] = { c, n: nn, r }; }));
 
   const turned = {}, turn90 = n => turned[n] ||= Object.fromEntries(Object.entries(maps[n]).map(([k, t]) => { const c = t.clone(); c.rotation = Math.PI / 2; c.needsUpdate = true; mine.push(c); return [k, c]; })), mine = [];
-  const scene = new THREE.Scene(), W = { scene, solids: [], bounds: [-9.6, -90, 9.6, 90] }, ticks = [], hots = []; scene.background = new THREE.Color(0x06080c);
+  const scene = new THREE.Scene(), W = { scene, solids: [], bounds: [-9.6, -90, 9.6, 90], sat: () => !!app.seat && !app.seat.desk }, ticks = [], hots = []; scene.background = new THREE.Color(0x06080c);
   // ---- materials: the light on fixed things is baked, so live lamps only touch what moves
   function baked(name, lm, tint, room = hallRoom) {
     if (LIT[name]) { const [r, g, b, k] = LIT[name], m = new THREE.MeshBasicMaterial(); m.color.setRGB(r * k, g * k, b * k); if (tint) m.color.copy(tint).multiplyScalar(2.4); m.userData.tint = c => m.color.copy(c).multiplyScalar(2.4); mine.push(m); return m; }
@@ -144,7 +144,7 @@ export async function create(app) { let gone = false;
   ticks.push(() => { const c = app.camera.position, up = c.y > 4.6 && c.z > 7 || !!W.table?.sitting(); for (const m of parts.loft) m.visible = up || c.z < layout.front; for (const m of parts.rest) m.visible = !up; });      // the break room and the loft lie on top of each other, so only one of them is ever in sight
   Object.assign(W, { openWorker, openProject, slots, segs, fr, lf, rs, en, hallEnd, layout, hots, ticks, mine, find, capture, wallS });
 
-  W.use = () => hot?.run?.(); W.fire = () => { if (W.over?.fire() || W.table?.fire()) return; if (app.seat) W.extras?.fire(); }; W.wheel = d => { if (W.table?.wheel(d)) return; if (!W.asking?.wheel(d) && hot?.wall) turn(d); }; W.key = c => { if (W.table?.key(c) || W.extras?.key(c)) return; if (hot?.wall && c === 'BracketLeft') turn(-1); if (hot?.wall && c === 'BracketRight') turn(1); };
+  W.use = () => hot?.run?.(); W.fire = () => { if (W.over?.fire() || W.table?.fire()) return; if (W.sat()) W.extras?.fire(); }; W.wheel = d => { if (W.table?.wheel(d)) return; if (!W.asking?.wheel(d) && hot?.wall) turn(d); }; W.key = c => { if (W.table?.key(c) || W.extras?.key(c)) return; if (hot?.wall && c === 'BracketLeft') turn(-1); if (hot?.wall && c === 'BracketRight') turn(1); };
   W.update = (dt, t) => { for (const f of ticks) f(dt, t); if (W.flash > 0) { W.flash = Math.max(0, W.flash - dt * .8); wallS.mat.color.setScalar(.78 + W.flash * 1.2); } if ((look0 += dt) > .08) { look0 = 0; hot = hots.map(f => f()).find(Boolean) || aim(); if (!hot?.run && !hot?.stay && app.seat) hot = { say: 'Stand up', run: app.stand }; } return W.pad ? W.pad.hint(hot) : hot; };
   W.dispose = () => { gone = true; W.table?.dispose(); W.asking?.dispose(); W.summon?.dispose(); W.over?.dispose(); W.pad?.dispose(); W.extras?.dispose(); W.sound?.dispose(); W.talk?.dispose(); W.things?.dispose(); W.people?.dispose(); for (const m of mine) m.dispose?.(); env?.dispose(); pm.dispose(); cam.renderTarget.dispose(); };
   W.give = () => ({ look }); W.take = o => { if (o?.look) look = o.look; };

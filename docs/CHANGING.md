@@ -18,7 +18,7 @@ Most things don't need this: see [EXTRAS.md](EXTRAS.md) first. Commands are for 
 
 | You changed | What the user sees |
 |---|---|
-| `world.js`, `screens.js`, `people.js`, `talk.js`, `things.js`, `sound.js`, `rest.js`, `extras.js`, `pad.js`, `overseer.js`, `overwall.js`, `overrig.js`, `overseer.css`, `asking.js`, `summon.js`, anything in `assets/` | the hall is rebuilt around them within seconds; they stay where they stand. While they sit at a table it waits until they get up |
+| `world.js`, `screens.js`, `people.js`, `helpers.js`, `talk.js`, `things.js`, `sound.js`, `rest.js`, `extras.js`, `pad.js`, `overseer.js`, `overwall.js`, `overrig.js`, `overseer.css`, `asking.js`, `summon.js`, anything in `assets/` | the hall is rebuilt around them within seconds; they stay where they stand. While they sit at a table it waits until they get up |
 | `main.js`, `index.html`, `style.css` | nothing until the page reloads. Raise `version` in `app` (`main.js`) and the check at the top of `world.js` together, and an open studio reloads itself once |
 | `server.py`, `talk.py`, `post.py`, `rest.py`, `names.py`, `away.py`, `usage.py`, `box.py`, `studio.json` | the engine tries the new version in a separate process, and restarts into it only if it starts. The page reconnects by itself |
 | `program/LiveStudio.cs` | the next time it is opened. Build with `program/build.cmd`; a running exe can be renamed, not overwritten |
@@ -38,7 +38,8 @@ and leaves nothing behind: no listeners, timers, textures or sounds.
 | `screens.js` | everything drawn on screens and signs |
 | `people.js` | the workers: where they go, how they move, their name cards |
 | `talk.js` | microphone, subtitles, voices, order cards |
-| `sound.js`, `things.js` | footsteps and room sound; helper drones and small props |
+| `helpers.js` | the drones of helper agents: their fixed places beside a desk, how they give way to each other, their faces (one picture for all) and signs. Test: `tests/drones.js` |
+| `sound.js`, `things.js` | footsteps and room sound; the centrepieces and small props |
 | `rest.js` | the break room: [BREAKROOM.md](BREAKROOM.md) |
 | `extras.js` | loads add-ons and gives them `kit` |
 | `pad.js` | the PS5 controller, and the pictures of its buttons: [CONTROLLER.md](CONTROLLER.md) |

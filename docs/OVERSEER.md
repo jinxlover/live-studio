@@ -1,7 +1,7 @@
 # The overseer's office
 
-A cabin over the entrance. From its window you see the whole hall and can go right into anybody's monitor in one move. From its desk you
-see everyone's screen at once, on a control-room wall that stands to the left of it.
+A cabin over the entrance. From its window you see the whole hall and can go right into anybody's monitor in one move. The left half of the front is
+a wall of screens with everyone on it at once. It has a chair and a button of its own; the desk is for meetings, questions and the computer.
 
 ![The console](console.jpg)
 
@@ -15,7 +15,8 @@ see everyone's screen at once, on a control-room wall that stands to the left of
 | | click, Enter or ↑ | the same trip in one go |
 | | ← → | aim at the next person along |
 | | Space | aim at the next one who needs you |
-| | ↓, or E at the desk | sit down at the console |
+| | ↓, or E at the chair, the button or the wall of screens | see everyone: the console |
+| | E at the desk chair | sit down there. Look around, talk, use the computer, receive visitors. E, W or Esc stands you up |
 | | H | call the one you aim at up to your office |
 | at a monitor | ← → | the next desk |
 | | H | call them up |
@@ -130,9 +131,12 @@ underside in `main.js`, `W.eye` in `people.js` and `talk.js`, and the Create but
   left, so it feels even all the way. The wheel catches for a moment at 1.
 - **The path** goes over the bays' beams and comes down in front of the desk, never through a wall or a person.
 - **Sharpness.** The monitor gets the full picture when you come near, and the small one back when you leave.
-- **The wall of screens stands on its own rig**, left of the desk and turned towards it. Its place, height and turn are `RIG` in `place()` at the end of `overseer.js`;
-  the seat's view, what you can't walk through and the picture for the hall behind it all follow. The window in front of the desk is a clear view, and the look-out is
-  the corner behind the rig. The strip of light on top turns orange while somebody needs you.
+- **The wall of screens is built into the open left half of the front**, flat behind the rail: two posts from the floor to the ceiling, and nothing in the walkway.
+  Its place and height are `RIG` in `place()` at the end of `overseer.js`; the chair, the button, what you can't walk through and the picture for the hall behind it
+  all follow. Its back shows the same screens to the hall. The window in front of the desk is a clear view, and the look-out is there.
+- **Nothing may touch anything.** `tests/touch.js` measures every edge of the wall against the hall around it: `touch()` must say 0 hits, and `touch(.12)`, which shifts it
+  12 cm, must find some.
+- **Two ways of sitting.** At the desk `app.seat.desk` is true and everything else goes on: ask `W.sat()`, not `app.seat`, whether somebody is too busy sitting to be spoken to. The strip of light on top turns orange while somebody needs you.
 - **Few people free?** Then their cards grow and show more of what they said last.
 - **Light on the graphics card.** Tiles load small pictures. The hall behind the console is drawn about four times a second, and the glass
   in the room is painted again only when something on it changed.

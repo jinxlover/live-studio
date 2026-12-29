@@ -17,10 +17,12 @@ extras/*/engine.py ───────┘      ▲  │
 |---|---|
 | `~/.claude/sessions/*.json`: which sessions are open | a person at a desk, with the name they picked and the session's title beside it |
 | the last part of each session's own record | which tool it is using, in plain words; its plan steps; its one-line summary; pictures it made or opened |
-| helper agents' records | small drones beside their boss |
+| helper agents' records | small drones beside their boss: the face shows what kind of work it does this second, the sign it holds is its job. A face goes dim after two minutes without a sign, unless a job or a test is running |
 | the app's list of recent sessions | people in the lounge: closed, but busy in the last 24 hours |
 | project feeds | goal, stages, pictures, the portal |
 | Claude Code's own answer to `/usage` | the meter over the entrance: [METER.md](METER.md) |
+
+![Helpers beside the worker who called them](helpers.jpg)
 
 **Never shown, spoken or passed on:** what anybody typed in a chat, what Claude answered there, file contents, commands, screenshots
 taken of a browser or the desktop, and `*.key` files, which aren't opened at all.
