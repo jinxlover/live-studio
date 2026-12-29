@@ -5,6 +5,8 @@ person at a desk is a real session, and what you see them do is what they are re
 
 ![The hall from the entrance](docs/hall.jpg)
 
+**[Watch the film](https://github.com/jinxlover/live-studio/releases/download/v1.0/live-studio.mp4)** (50 seconds, with sound)
+
 - **Watch.** Workers type, read, test, or take a break. Their monitors show the newest real picture they
   made or opened. The big wall shows the newest of all, seconds after it exists.
 - **Talk.** Hold V and ask "What are you doing?". They answer aloud, in their own words, from the live record of their work.
